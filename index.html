@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAPA ভাউচার মেকার</title>
+<meta name="claude:search" content="NAPA ভাউচার মেকার is a staff tool of NAPA Europe Agency for making two PDF documents from one hotel booking: a Hotel Voucher and a Payment Voucher. The user fills one Bangla form with the guest, hotel, dates, booking number and price, then saves each PDF. It is a single form page with a navy header, also known as a hotel voucher generator or payment voucher maker.">
+<meta name="theme-color" content="#0b1f4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1220);--ink:light-dark(#101b36,#eef1f8);--mut:light-dark(#566079,#a9b3c9);--line:light-dark(#d9deea,#2b3550);--card:light-dark(#f4f6fb,#151e33);--navy:#0b1f4d;--act:light-dark(#0b3fa8,#8fb4ff);--on:light-dark(#fff,#0c1220);--bad:light-dark(#a3122f,#ff9aac);--badbg:light-dark(#fdebee,#3a1520);--ok:light-dark(#14663a,#86dba9);--okbg:light-dark(#e6f5ec,#12301f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri","Noto Sans Bengali",sans-serif;overflow-x:clip}
+main,.bar{max-width:820px;margin:auto;padding:0 16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
+button.p{background:var(--act);color:var(--on);border-color:var(--act)}button.d{color:var(--bad)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff}
+.bar{display:flex;gap:16px;align-items:center;padding-block:14px}
+.bar img{width:112px;border-radius:6px;background:#fff;padding:5px;display:block}
+h1{font-size:24px;line-height:1.2;margin:0}.bar p{margin:2px 0 0;color:#cdd7f0;font-size:14px}
+</style>
+<header><div class="bar"><img id="logo" alt="NAPA" width="112" height="55"><div><h1>NAPA ভাউচার মেকার</h1><p>হোটেল ভাউচার ও পেমেন্ট ভাউচার</p></div></div></header>
+
+<main>
+<style>
+.lead{margin:16px 0 0;color:var(--mut);font-size:15px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:6px 16px 16px;background:var(--card)}
+legend{font-weight:700;font-size:17px;padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 16px}
+.f{display:block}.f.w{grid-column:1/-1}
+.f span{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:3px}
+.f input,.f select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+</style>
+<p class="lead">বুকিংয়ে যা আছে ঠিক তা-ই লিখুন। ভাউচারের সব তথ্য ইংরেজিতে লিখতে হবে। তারকা (*) দেওয়া ঘর দরকারি।</p>
+<form id="form" novalidate>
+<fieldset><legend>অতিথি</legend><div class="g">
+<label class="f w"><span>অতিথির নাম, পাসপোর্টের মতো *</span><input id="name" autocomplete="off" autocapitalize="characters"></label>
+<label class="f"><span>পাসপোর্ট নম্বর</span><input id="passport" autocomplete="off" autocapitalize="characters"></label>
+<label class="f"><span>জাতীয়তা</span><input id="nationality" autocomplete="off"></label>
+<label class="f w"><span>সঙ্গের অন্য অতিথি (থাকলে, কমা দিয়ে)</span><input id="others" autocomplete="off"></label>
+</div></fieldset>
+
+<fieldset><legend>হোটেল</legend><div class="g">
+<label class="f w"><span>হোটেলের নাম *</span><input id="hotel" autocomplete="off"></label>
+<label class="f w"><span>হোটেলের ঠিকানা</span><input id="address" autocomplete="off"></label>
+<label class="f"><span>শহর ও দেশ *</span><input id="city" autocomplete="off" placeholder="Yerevan, Armenia"></label>
+<label class="f"><span>হোটেলের ফোন</span><input id="hphone" autocomplete="off" inputmode="tel"></label>
+</div></fieldset>
+
+<fieldset><legend>থাকার তারিখ ও রুম</legend><div class="g">
+<label class="f"><span>চেক-ইন *</span><input id="ci" type="date"></label>
+<label class="f"><span>চেক-আউট *</span><input id="co" type="date"></label>
+<label class="f w"><span>রুমের ধরন</span><input id="room" autocomplete="off" placeholder="Bed in Dorm (male dorm), shared bathroom"></label>
+<label class="f"><span>রুম বা বেড সংখ্যা</span><input id="rooms" type="number" min="1" max="20" inputmode="numeric"></label>
+<label class="f"><span>অতিথি সংখ্যা</span><input id="guests" type="number" min="1" max="40" inputmode="numeric"></label>
+<label class="f w"><span>খাবার</span><input id="board" autocomplete="off"></label>
+</div></fieldset>
+
+<fieldset><legend>বুকিং</legend><div class="g">
+<label class="f"><span>বুকিংয়ের অবস্থা</span><select id="status"><option value="ok">কনফার্ম (Confirmed)</option><option value="cancel">বাতিল (Cancelled)</option></select></label>
+<label class="f"><span>যেখান থেকে বুকিং *</span><input id="via" autocomplete="off" placeholder="ZenHotels"></label>
+<label class="f"><span>নম্বরের ধরন</span><select id="reflabel"><option>Hotel confirmation number</option><option>Booking number</option><option>Order reference</option></select></label>
+<label class="f"><span>বুকিং বা কনফার্মেশন নম্বর *</span><input id="pnr" autocomplete="off"></label>
+<label class="f w"><span>বাতিলের নিয়ম</span><input id="policy" autocomplete="off" placeholder="Non-refundable. No-show is charged in full."></label>
+</div></fieldset>
+
+<fieldset><legend>পেমেন্ট</legend><div class="g">
+<label class="f"><span>মুদ্রা (৩ অক্ষর)</span><input id="cur" autocomplete="off" maxlength="3" autocapitalize="characters" placeholder="AMD"></label>
+<label class="f"><span>মোট দাম</span><input id="total" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label class="f"><span>পেমেন্টের অবস্থা</span><select id="pay"><option value="Pay at the hotel">হোটেলে গিয়ে দেবেন (Pay at the hotel)</option><option value="Paid in full">পুরো টাকা দেওয়া হয়েছে (Paid in full)</option><option value="Part paid">কিছু টাকা দেওয়া হয়েছে (Part paid)</option></select></label>
+<label class="f" id="w-paid"><span>যত টাকা দেওয়া হয়েছে *</span><input id="paid" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label class="f" id="w-pdate"><span>টাকা দেওয়ার তারিখ</span><input id="pdate" type="date"></label>
+<label class="f" id="w-pmethod"><span>যেভাবে দেওয়া হয়েছে</span><input id="pmethod" autocomplete="off" placeholder="Card / Cash / Bank transfer"></label>
+</div></fieldset>
+
+<style>
+.sum{margin:16px 0 0;padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.act button{flex:1 1 220px}.act .s{flex:1 1 120px}
+#msg{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--okbg);color:var(--ok);font-weight:600}#msg.bad{background:var(--badbg);color:var(--bad)}
+</style>
+<p class="sum" id="sum" aria-live="polite"></p>
+<div class="act">
+<button type="button" class="p" id="b-hotel">হোটেল ভাউচার PDF</button>
+<button type="button" class="p" id="b-pay">পেমেন্ট ভাউচার PDF</button>
+<button type="button" class="s" id="b-save">সেভ করুন</button>
+<button type="button" class="s" id="b-new">নতুন ফর্ম</button>
+</div>
+<p id="msg" role="status" hidden></p>
+</form>
+
+<style>
+h2{font-size:19px;margin:28px 0 0}
+.note{margin:4px 0 10px;color:var(--mut);font-size:15px}
+#q{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+#list li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#list .t{flex:1 1 220px}#list b{display:block;overflow-wrap:anywhere}#list small{color:var(--mut);font-size:14px}
+footer{margin:28px 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+</style>
+<section aria-labelledby="h-saved">
+<h2 id="h-saved">সেভ করা ভাউচার</h2>
+<p class="note">এগুলো শুধু এই ফোন বা কম্পিউটারেই জমা থাকে। PDF বানালে নিজে থেকেই সেভ হয়।</p>
+<input id="q" type="search" placeholder="নাম, হোটেল বা নম্বর দিয়ে খুঁজুন" aria-label="সেভ করা ভাউচার খুঁজুন">
+<ul id="list"></ul>
+<p class="note" id="empty">এখনো কিছু সেভ করা হয়নি।</p>
+</section>
+<footer>NAPA Europe Agency | office@napaeurope.eu | napaeurope.eu</footer>
+</main>
+
+<script src="logo.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="voucher.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
