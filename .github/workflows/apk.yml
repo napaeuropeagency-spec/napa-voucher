@@ -66,10 +66,8 @@ jobs:
         run: |
           RES=app/src/main/res
           rm -rf $RES/mipmap-anydpi-v26
-          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            d=${pair%%:*}; s=${pair##*:}
-            convert ../../icons/icon-512.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher.png
-            cp $RES/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher_round.png
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp ../res/mipmap-$d/ic_launcher.png ../res/mipmap-$d/ic_launcher_round.png $RES/mipmap-$d/
             rm -f $RES/mipmap-$d/ic_launcher_foreground.png
           done
           sed -i "s/versionCode 1$/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"1.${GITHUB_RUN_NUMBER}\"/" app/build.gradle
