@@ -91,7 +91,19 @@
   });
   /* Inside Claude the page may not start a download itself: Claude's own save is asked for once, at load. */
   const claudeSave = inClaude ? Promise.resolve().then(() => self.claude.use('downloads')).catch(() => null) : null;
+  /* Inside the Android app (APK) the page cannot download: the file is written by the phone and the share sheet opens. */
+  const cap = window.Capacitor, native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const toBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+  async function saveNative(filename, blob) {
+    const { Filesystem, Share } = cap.Plugins, data = await toBase64(blob);
+    let kept = false;
+    try { await Filesystem.writeFile({ path: 'NAPA Vouchers/' + filename, data, directory: 'DOCUMENTS', recursive: true }); kept = true; } catch {}
+    const f = await Filesystem.writeFile({ path: filename, data, directory: 'CACHE' });
+    try { await Share.share({ title: filename, files: [f.uri], dialogTitle: 'PDF সেভ বা শেয়ার করুন' }); } catch (e) { if (!kept && !/cancel/i.test((e && e.message) || '')) throw e; }
+    return kept ? ' ফোনের Documents > NAPA Vouchers ফোল্ডারে রাখা হয়েছে।' : '';
+  }
   async function save(filename, blob) {
+    if (native) return saveNative(filename, blob);
     if (inClaude) {
       const dl = await Promise.race([claudeSave, new Promise(r => setTimeout(() => r(null), 8000))]);
       if (!dl) throw new Error('এখানে ডাউনলোড চালু নেই। Claude-এ সাইন ইন করে পেজটি খুলুন।');
@@ -108,7 +120,7 @@
     let blob;
     try { blob = (kind === 'h' ? V.hotel(t) : V.payment(t)).output('blob'); } catch (e) { console.error(e); return say('PDF বানানো যায়নি। তথ্যগুলো দেখে আবার চাপুন।', true); }
     upsert(o);
-    try { await save(file, blob); say((kind === 'h' ? 'হোটেল ভাউচার' : 'পেমেন্ট ভাউচার') + ' তৈরি হয়েছে: ' + file); } catch (e) { say((e && e.message) || 'PDF সেভ হয়নি। আবার চাপুন।', true); }
+    try { const where = await save(file, blob); say((kind === 'h' ? 'হোটেল ভাউচার' : 'পেমেন্ট ভাউচার') + ' তৈরি হয়েছে: ' + file + (typeof where === 'string' ? where : '')); } catch (e) { say((e && e.message) || 'PDF সেভ হয়নি। আবার চাপুন।', true); }
   }
 
   /* ---------- wiring ---------- */
@@ -126,7 +138,7 @@
   draw();
 
   /* ---------- install and offline (outside Claude only) ---------- */
-  if (inClaude) return;
+  if (inClaude || native) return;
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   if (!/^https?:$/.test(location.protocol)) return; // opened as a file: nothing to install

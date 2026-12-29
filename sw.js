@@ -1,5 +1,5 @@
 /* NAPA ভাউচার মেকার — offline cache. Raise V when the app files change. */
-const V = 'napa-voucher-v1';
+const V = 'napa-voucher-v2';
 const SHELL = [
   './', 'index.html', 'app.js', 'voucher.js', 'logo.js', 'fonts.css', 'manifest.webmanifest',
   'vendor/jspdf.umd.min.js', 'vendor/qrcode.js',

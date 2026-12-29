@@ -1,0 +1,99 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/apk.yml'
+      - 'index.html'
+      - 'app.js'
+      - 'voucher.js'
+      - 'logo.js'
+      - 'fonts.css'
+      - 'fonts/**'
+      - 'vendor/**'
+      - 'icons/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Keep one signing key between builds, so a newer APK installs over the older one.
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: napa-voucher-debug-keystore-v1
+
+      - name: Copy the web app into the wrapper
+        working-directory: android-app
+        run: |
+          mkdir -p www
+          cp -r ../index.html ../app.js ../voucher.js ../logo.js ../fonts.css ../fonts ../vendor ../icons www/
+          # The installed app needs no web manifest, and no service worker.
+          sed -i '/rel="manifest"/d' www/index.html
+
+      - name: Create the Android project
+        working-directory: android-app
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: App icon, version and storage permission
+        working-directory: android-app/android
+        run: |
+          RES=app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}; s=${pair##*:}
+            convert ../../icons/icon-512.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher.png
+            cp $RES/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher_round.png
+            rm -f $RES/mipmap-$d/ic_launcher_foreground.png
+          done
+          sed -i "s/versionCode 1$/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"1.${GITHUB_RUN_NUMBER}\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
+          # Phones older than Android 11 need this to save a PDF into Documents.
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n</manifest>#' app/src/main/AndroidManifest.xml
+          cat app/src/main/AndroidManifest.xml
+
+      - name: Build the APK
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/NAPA-Voucher.apk"
+          ls -la "$GITHUB_WORKSPACE/NAPA-Voucher.apk"
+
+      - name: Publish the APK on the "apk" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="NAPA Voucher for Android, build ${GITHUB_RUN_NUMBER}. Download NAPA-Voucher.apk on the phone and open it to install."
+          if gh release view apk >/dev/null 2>&1; then
+            gh release upload apk NAPA-Voucher.apk --clobber
+            gh release edit apk --notes "$NOTES"
+          else
+            gh release create apk NAPA-Voucher.apk --title "NAPA Voucher (Android app)" --notes "$NOTES"
+          fi
